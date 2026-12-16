@@ -4,6 +4,7 @@ import {
   motion,
   useInView,
   useMotionTemplate,
+  useMotionValueEvent,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -49,7 +50,9 @@ export function ProjectShot({
 /* follows the scroll (see useSlideProgress).                               */
 /* ---------------------------------------------------------------------- */
 
-const SLIDE_VIEW = { once: false, amount: 0.35 };
+// The screenshot frame wipes in again whenever its slide comes back into
+// view, scrolling down or up. (The text follows the scroll itself.)
+const SLIDE_VIEW = { once: false, amount: 0.25 };
 
 const orchestrate = {
   hidden: {},
@@ -79,81 +82,312 @@ const plateIn = (delay) => ({
   visible: { opacity: 1, transition: { duration: 0.9, delay, ease: EASE } },
 });
 
-const kickerIn = {
-  hidden: { opacity: 0, x: -24 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.7, ease: EASE } },
-};
-// Title words flip up from below, in 3D.
-const titleIn = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.07 } },
-};
 const wordIn = {
-  hidden: { y: "115%", rotateX: -75, opacity: 0 },
+  hidden: { y: "110%", rotateX: -55, opacity: 0 },
   visible: {
     y: "0%",
     rotateX: 0,
     opacity: 1,
-    transition: { duration: 0.95, ease: EASE },
+    transition: { duration: 0.85, ease: EASE },
   },
 };
-// Tagline: wipes in left to right while sharpening. Only clip, blur and
-// opacity change, never the letter spacing, so the line never re-wraps.
-const taglineIn = {
-  hidden: {
-    opacity: 0,
-    x: -12,
-    clipPath: "inset(0% 100% 0% 0%)",
-    filter: "blur(6px)",
-  },
-  visible: {
-    opacity: 1,
-    x: 0,
-    clipPath: "inset(0% 0% 0% 0%)",
-    filter: "blur(0px)",
-    transition: { duration: 0.9, ease: EASE },
-  },
-};
+
 const descIn = {
-  hidden: { opacity: 0, y: 24, filter: "blur(8px)" },
-  visible: {
-    opacity: 1,
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
+};
+
+/* ---------------------------------------------------------------------- */
+/* Scroll-scrubbed text                                                     */
+/* Every text piece is tied to its own position on screen: it builds as it */
+/* scrolls up into view and rewinds when you scroll back. Only transform   */
+/* and opacity change, so it stays smooth.                                 */
+/* ---------------------------------------------------------------------- */
+
+/* 0 → 1 while the element's top moves from near the bottom of the screen
+   to 60% of the way up. Smoothed with a spring so it glides. */
+function useScrubProgress(ref, offset = ["start 0.95", "start 0.6"]) {
+  // In: builds as the element rises from the bottom edge of the screen.
+  const { scrollYProgress: enter } = useScroll({ target: ref, offset });
+  // Out: dissolves as it leaves through the top edge, and builds again when
+  // you scroll back down onto it. So it plays in both scroll directions.
+  const { scrollYProgress: exit } = useScroll({
+    target: ref,
+    offset: ["end 0.22", "end 0.02"],
+  });
+  const shown = useTransform([enter, exit], ([a, b]) => Math.min(a, 1 - b));
+  return useSpring(shown, { stiffness: 120, damping: 26, mass: 0.4 });
+}
+
+/* The slice of a group's progress that item i of n plays in. */
+const stepRange = (i, n, span = 0.5) => {
+  const step = n > 1 ? (1 - span) / (n - 1) : 0;
+  return [i * step, i * step + span];
+};
+
+/* An element whose `from` state blends to its resting state along `range`
+   of the progress `p`. */
+function Scrub({
+  p,
+  range = [0, 1],
+  as = "span",
+  from = {},
+  innerRef,
+  className = "",
+  style,
+  children,
+  ...rest
+}) {
+  const reduce = useReducedMotion();
+  const Tag = motion[as];
+  const f = {
+    opacity: 0,
+    x: 0,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.9, ease: EASE },
-  },
-};
-const ruleIn = {
-  hidden: { scaleX: 0 },
-  visible: { scaleX: 1, transition: { duration: 1, ease: EASE } },
-};
-const featureIn = {
-  hidden: { opacity: 0, y: 14, filter: "blur(4px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.6, ease: EASE },
-  },
-};
-const checkIn = {
-  hidden: { scale: 0, rotate: -120 },
-  visible: {
     scale: 1,
+    scaleX: 1,
+    scaleY: 1,
     rotate: 0,
-    transition: { type: "spring", stiffness: 380, damping: 15, delay: 0.1 },
-  },
-};
-const tagIn = {
-  hidden: { opacity: 0, y: 14, scale: 0.7, rotateX: -60 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
     rotateX: 0,
-    transition: { type: "spring", stiffness: 300, damping: 18 },
-  },
-};
+    ...from,
+  };
+  const rest0 = typeof f.y === "string" ? "0%" : 0;
+  const map = (a, b) => useTransform(p, range, reduce ? [b, b] : [a, b]);
+  const opacity = map(f.opacity, 1);
+  const x = map(f.x, 0);
+  const y = map(f.y, rest0);
+  const scale = map(f.scale, 1);
+  const scaleX = map(f.scaleX, 1);
+  const scaleY = map(f.scaleY, 1);
+  const rotate = map(f.rotate, 0);
+  const rotateX = map(f.rotateX, 0);
+  return (
+    <Tag
+      ref={innerRef}
+      className={className}
+      style={{ opacity, x, y, scale, scaleX, scaleY, rotate, rotateX, ...style }}
+      {...rest}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+/* Kicker: number rolls up, divider grows, icon spins, type slides in. */
+function ScrollKicker({ number, total, icon, type }) {
+  const ref = useRef(null);
+  const p = useScrubProgress(ref);
+  return (
+    <p ref={ref} className="project-slide__kicker">
+      <span className="project-slide__count">
+        <span className="roll-mask">
+          <Scrub
+            p={p}
+            range={[0, 0.5]}
+            className="roll-mask__inner"
+            from={{ y: "100%", opacity: 1 }}
+          >
+            {number}
+          </Scrub>
+        </span>
+        <Scrub as="small" p={p} range={[0.2, 0.6]}>
+          {"\u00a0/\u00a0"}
+          {total}
+        </Scrub>
+      </span>
+      <Scrub
+        p={p}
+        range={[0.25, 0.65]}
+        className="project-slide__divider"
+        aria-hidden="true"
+        from={{ scaleY: 0 }}
+      />
+      <Scrub
+        p={p}
+        range={[0.35, 0.8]}
+        className="project-slide__type-icon"
+        from={{ scale: 0.4, rotate: -120 }}
+      >
+        <Icon name={icon} size={20} weight="duotone" />
+      </Scrub>
+      <Scrub p={p} range={[0.45, 1]} from={{ x: -24 }}>
+        {type}
+      </Scrub>
+    </p>
+  );
+}
+
+/* Title: words flip up out of their masks one after another. */
+function ScrollTitle({ id, text }) {
+  const ref = useRef(null);
+  const p = useScrubProgress(ref, ["start 0.95", "start 0.45"]);
+  const words = text.split(" ");
+  return (
+    <h2 ref={ref} id={id} className="project-slide__title">
+      {words.map((word, i) => (
+        <span key={i}>
+          <span className="word-mask word-mask--3d">
+            <Scrub
+              p={p}
+              range={stepRange(i, words.length, 0.45)}
+              className="word-mask__inner"
+              from={{ y: "110%", rotateX: -55 }}
+            >
+              <span className="project-slide__word" style={{ "--i": i }}>
+                {word}
+              </span>
+            </Scrub>
+          </span>
+          {i < words.length - 1 ? " " : null}
+        </span>
+      ))}
+    </h2>
+  );
+}
+
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+<>/";
+
+/* Tagline that decodes as you scroll: scrambled characters settle into the
+   real ones, left to right, in step with the scroll (and back again). */
+function ScrollScramble({ text }) {
+  const ref = useRef(null);
+  const p = useScrubProgress(ref, ["start 0.95", "start 0.55"]);
+  const reduce = useReducedMotion();
+  const [shown, setShown] = useState(text);
+  const opacity = useTransform(p, [0, 0.25], reduce ? [1, 1] : [0, 1]);
+
+  useMotionValueEvent(p, "change", (v) => {
+    if (reduce) return;
+    const settled = Math.round(Math.max(0, Math.min(1, v)) * text.length);
+    let out = "";
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      out +=
+        i < settled || c === " " || c === "·" || c === "&"
+          ? c
+          : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+    }
+    setShown(out);
+  });
+
+  return (
+    <motion.p
+      ref={ref}
+      className="project-slide__tagline"
+      style={{ opacity }}
+      aria-label={text}
+    >
+      {/* The real text (invisible) sets the size; the scrambled copy sits on
+          top, so changing glyph widths never shift the layout. */}
+      <span className="scramble">
+        <span className="scramble__size" aria-hidden="true">
+          {text}
+        </span>
+        <span className="scramble__live" aria-hidden="true">
+          {shown}
+        </span>
+      </span>
+    </motion.p>
+  );
+}
+
+/* Description: words brighten from dim to full, one after another. */
+function ScrollWords({ text, className = "" }) {
+  const ref = useRef(null);
+  const p = useScrubProgress(ref, ["start 0.9", "end 0.6"]);
+  const words = text.split(" ");
+  return (
+    <p ref={ref} className={`scroll-words ${className}`} aria-label={text}>
+      {words.map((word, i) => (
+        <span key={i} aria-hidden="true">
+          <Scrub
+            p={p}
+            range={[i / words.length, (i + 1) / words.length]}
+            className="scroll-words__word"
+            from={{ opacity: 0.18 }}
+          >
+            {word}
+          </Scrub>
+          {i < words.length - 1 ? " " : null}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/* Features: each row's check spins in, then its text rises. */
+function ScrollFeatures({ items }) {
+  const ref = useRef(null);
+  const p = useScrubProgress(ref, ["start 0.95", "end 0.7"]);
+  return (
+    <ul ref={ref} className="project-slide__features">
+      {items.map((f, i) => {
+        const [a, b] = stepRange(i, items.length, 0.4);
+        return (
+          <li key={f}>
+            <Scrub
+              p={p}
+              range={[a, a + (b - a) * 0.6]}
+              className="project-slide__check"
+              from={{ scale: 0, rotate: -120 }}
+            >
+              <Icon name="CheckCircle" size={18} weight="fill" />
+            </Scrub>
+            <span className="feature-mask">
+              <Scrub
+                p={p}
+                range={[a + (b - a) * 0.2, b]}
+                className="project-slide__feature-text"
+                from={{ y: "100%" }}
+              >
+                {f}
+              </Scrub>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/* Tags: chips flip up one after another. */
+function ScrollTags({ items }) {
+  const ref = useRef(null);
+  const p = useScrubProgress(ref, ["start 0.98", "start 0.7"]);
+  return (
+    <ul ref={ref} className="project-slide__tags" aria-label="Built with">
+      {items.map((t, i) => (
+        <li key={t} className="tag-slot">
+          <Scrub
+            p={p}
+            range={stepRange(i, items.length, 0.4)}
+            className="project-slide__tag"
+            from={{ y: 16, scale: 0.7, rotateX: -60 }}
+          >
+            {t}
+          </Scrub>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* Red rule under the title draws in from the left. */
+function ScrollRule() {
+  const ref = useRef(null);
+  const p = useScrubProgress(ref, ["start 0.95", "start 0.6"]);
+  return (
+    <Scrub
+      p={p}
+      innerRef={ref}
+      className="project-slide__rule"
+      aria-hidden="true"
+      from={{ scaleX: 0, opacity: 1 }}
+    >
+      <span className="project-slide__rule-glint" />
+    </Scrub>
+  );
+}
 
 /* ---------------------------------------------------------------------- */
 /* Scroll + pointer motion                                                  */
@@ -237,14 +471,14 @@ function ProjectSlide({ project: p, index, onActive }) {
     Math.min(1, e * 1.8) * (1 - 0.85 * l),
   );
 
-  // Text glides in from the opposite side and lifts away on leave.
-  const textX = mix((e) => side * 90 * (1 - e));
-  const textY = mix((e, l) => -70 * l);
-  const textOpacity = useTransform([enter, leave], ([e, l]) =>
-    Math.min(1, Math.max(0, e * 1.6 - 0.2)) * (1 - l),
-  );
+  // The text only drifts up gently as the slide leaves. Its entrance is
+  // time-based (variants), so it always lands in place however far you scroll.
+  const textY = mix((e, l) => -40 * l);
+  const textOpacity = useTransform(leave, (l) => 1 - 0.6 * l);
 
-  // Big outline number drifts slower than the page.
+  // Big outline number drifts slower than the page and settles in.
+  const numOpacity = useTransform(enter, [0.2, 1], [0, 1]);
+  const numScale = useTransform(enter, (e) => (reduce ? 1 : 1 + 0.25 * (1 - e)));
   const numY = mix((e, l) => 120 * (1 - e) - 120 * l);
 
   // Glare that follows the pointer across the glass.
@@ -311,87 +545,31 @@ function ProjectSlide({ project: p, index, onActive }) {
         </motion.div>
       </div>
 
-      {/* ---- Text, no box ---- */}
+      {/* ---- Text, no box: every piece follows the scroll ---- */}
       <motion.div
         className="project-slide__text"
-        style={{ x: textX, y: textY, opacity: textOpacity }}
+        style={{ y: textY, opacity: textOpacity }}
       >
         <motion.span
           className="project-slide__bignum"
           aria-hidden="true"
-          style={{ y: numY }}
+          style={{ y: numY, opacity: numOpacity, scale: numScale }}
         >
           {number}
         </motion.span>
 
-        <motion.p className="project-slide__kicker" variants={kickerIn}>
-          <span className="project-slide__count">
-            {number}
-            <small> / {total}</small>
-          </span>
-          <Icon name={p.icon} size={20} weight="duotone" />
-          {p.type}
-        </motion.p>
-
-        <motion.h2
-          id={`${p.id}-title`}
-          className="project-slide__title"
-          variants={titleIn}
-        >
-          {p.title.split(" ").map((word, w, all) => (
-            <span key={w}>
-              <span className="word-mask word-mask--3d">
-                <motion.span className="word-mask__inner" variants={wordIn}>
-                  {word}
-                </motion.span>
-              </span>
-              {w < all.length - 1 ? " " : null}
-            </span>
-          ))}
-        </motion.h2>
-
-        <motion.span
-          className="project-slide__rule"
-          aria-hidden="true"
-          variants={ruleIn}
-        />
-
-        <motion.p className="project-slide__tagline" variants={taglineIn}>
-          {p.tagline}
-        </motion.p>
-        <motion.p className="project-slide__desc" variants={descIn}>
-          {p.desc}
-        </motion.p>
+        <ScrollKicker number={number} total={total} icon={p.icon} type={p.type} />
+        <ScrollTitle id={`${p.id}-title`} text={p.title} />
+        <ScrollRule />
+        <ScrollScramble text={p.tagline} />
+        <ScrollWords className="project-slide__desc" text={p.desc} />
 
         <h3 className="sr-only">Key features</h3>
-        <motion.ul className="project-slide__features" variants={stagger(0.07)}>
-          {p.features.map((f) => (
-            <motion.li key={f} variants={featureIn}>
-              <motion.span className="project-slide__check" variants={checkIn}>
-                <Icon name="CheckCircle" size={18} weight="fill" />
-              </motion.span>
-              {f}
-            </motion.li>
-          ))}
-        </motion.ul>
-
-        <motion.ul
-          className="project-slide__tags"
-          aria-label="Built with"
-          variants={stagger(0.05)}
-        >
-          {p.tags.map((t) => (
-            <motion.li
-              key={t}
-              variants={tagIn}
-              whileHover={reduce ? undefined : { y: -3 }}
-            >
-              {t}
-            </motion.li>
-          ))}
-        </motion.ul>
+        <ScrollFeatures items={p.features} />
+        <ScrollTags items={p.tags} />
       </motion.div>
     </motion.section>
+
   );
 }
 

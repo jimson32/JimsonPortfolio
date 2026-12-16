@@ -3768,3 +3768,283 @@ html.snap-slides body {
     right: 0;
   }
 }
+
+/* Projects: keep a lane on the right for the dot navigation so it never
+   sits on top of the text. */
+@media (min-width: 1024px) {
+  html.snap-slides main {
+    padding-right: 4.5rem;
+  }
+}
+/* The text block animates in on its own; hint the browser to keep it on
+   its own layer for smooth movement. */
+.project-slide__text,
+.project-3d {
+  backface-visibility: hidden;
+}
+
+/* ==========================================================================
+   Projects text details: rolling number, divider, glinting rule, tagline
+   caret, flowing description, hover states
+   ========================================================================== */
+.project-slide__count {
+  display: inline-flex;
+  align-items: baseline;
+  margin-right: 0;
+  padding-right: 0;
+  border-right: 0;
+}
+.roll-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1.2;
+}
+.roll-mask__inner {
+  display: inline-block;
+}
+.project-slide__divider {
+  display: inline-block;
+  width: 1px;
+  height: 1.25rem;
+  margin: 0 0.375rem;
+  background: var(--border-strong);
+  transform-origin: 50% 50%;
+}
+.project-slide__type-icon {
+  display: inline-flex;
+}
+.project-slide__kicker > span:last-child {
+  display: inline-block;
+}
+
+/* Title words: a colour shift on hover (the lift comes from the spring). */
+.project-slide__word {
+  cursor: default;
+  transition: color 0.25s ease;
+}
+.project-slide__word:hover {
+  color: var(--red-text);
+}
+
+/* Rule with a light that runs along it on a loop. */
+.project-slide__rule {
+  position: relative;
+  overflow: hidden;
+}
+.project-slide__rule-glint {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  transform: translateX(-120%);
+  animation: rule-glint 3.2s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
+}
+@keyframes rule-glint {
+  0% {
+    transform: translateX(-120%);
+  }
+  45%,
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+/* Tagline + caret */
+.project-slide__tagline {
+  position: relative;
+  display: inline-block;
+}
+.project-slide__tagline-text {
+  display: inline-block;
+}
+.project-slide__caret-track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.project-slide__caret {
+  position: absolute;
+  top: -0.15em;
+  right: -4px;
+  bottom: -0.15em;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--red);
+  box-shadow: 0 0 0.5rem rgba(184, 12, 9, 0.9);
+}
+
+/* Description words */
+.flow-word {
+  display: inline-block;
+}
+
+/* Features */
+.project-slide__features li {
+  cursor: default;
+}
+.project-slide__feature-text {
+  display: inline-block;
+}
+
+/* Tags */
+.project-slide__tags li {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-slide__rule-glint {
+    animation: none;
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Projects text: trend effects (title shine, decode tagline, scroll words)
+   ========================================================================== */
+/* Title: a light ripples across the words, word after word, every few
+   seconds. Background-position only, so it is cheap. */
+.project-slide__word {
+  background-image: linear-gradient(
+    110deg,
+    var(--text) 0%,
+    var(--text) 40%,
+    #ffb3b0 50%,
+    var(--text) 60%,
+    var(--text) 100%
+  );
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: word-shine 7s ease-in-out infinite;
+  animation-delay: calc(1.4s + var(--i, 0) * 0.09s);
+}
+.project-slide__word:hover {
+  background-image: linear-gradient(var(--red-text), var(--red-text));
+  color: transparent;
+}
+@keyframes word-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  22%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+/* Tagline decode */
+.scramble {
+  position: relative;
+  display: inline-block;
+}
+.scramble__size {
+  visibility: hidden;
+}
+.scramble__live {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Description: words brighten as they scroll up */
+.scroll-words {
+  margin: 0.75rem 0 0;
+}
+.scroll-words__word {
+  display: inline-block;
+  color: var(--text);
+  will-change: opacity;
+}
+
+/* Feature text rising from its mask */
+.project-slide__feature-text {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-slide__word {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Projects text: scroll-scrubbed version. Hover effects live on wrapper
+   elements (the scrubbed elements carry the scroll transforms).
+   ========================================================================== */
+/* Title words: lift on hover. */
+.project-slide__word {
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.project-slide__word:hover {
+  transform: translateY(-4px);
+}
+
+/* Kicker pieces sit in a row. */
+.project-slide__kicker > span {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Features: the text rises out of a mask; the whole row nudges on hover. */
+.project-slide__features li {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s ease;
+}
+.project-slide__features li:hover {
+  transform: translateX(4px);
+}
+.project-slide__features li:hover .project-slide__check svg {
+  transform: rotate(360deg) scale(1.15);
+}
+.project-slide__check svg {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.feature-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.project-slide__feature-text {
+  display: block;
+}
+
+/* Tags: the list item is a plain slot; the chip inside is scrubbed. */
+.project-slide__tags li.tag-slot {
+  padding: 0;
+  border: 0;
+  background: none;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.project-slide__tags li.tag-slot:hover {
+  transform: translateY(-3px);
+  border: 0;
+  background: none;
+}
+.project-slide__tag {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  cursor: default;
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease,
+    background-color 0.25s ease;
+}
+.tag-slot:hover .project-slide__tag {
+  border-color: rgba(184, 12, 9, 0.7);
+  background: rgba(184, 12, 9, 0.14);
+  color: var(--text);
+}
+.project-slide__rule {
+  transform-origin: left center;
+}
