@@ -560,10 +560,15 @@ main {
   width: max-content;
   animation: marquee 45s linear infinite;
 }
-.marquee:hover .marquee__track,
-.marquee:focus-within .marquee__track,
 .marquee.is-paused .marquee__track {
   animation-play-state: paused;
+}
+/* Pause on hover only with a real mouse: on touch screens a tap or a scroll
+   leaves :hover stuck, which froze the strip on phones. */
+@media (hover: hover) and (pointer: fine) {
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
 }
 @keyframes marquee {
   to {
@@ -2594,19 +2599,10 @@ main {
   html {
     scroll-behavior: auto;
   }
-  .marquee {
-    mask-image: none;
-    border-radius: var(--radius-sm);
-  }
+  /* The tools strip keeps moving, just slower; the pause button still
+     stops it for anyone who needs it still. */
   .marquee__track {
-    animation: none;
-    width: auto;
-  }
-  .marquee__list {
-    flex-wrap: wrap;
-  }
-  .marquee__list[aria-hidden="true"] {
-    display: none;
+    animation-duration: 90s;
   }
   .status__dot::after {
     animation: none;
