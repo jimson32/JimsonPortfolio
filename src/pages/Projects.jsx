@@ -97,14 +97,21 @@ const wordIn = {
     transition: { duration: 0.95, ease: EASE },
   },
 };
-// Tagline: letters gather from wide spacing.
+// Tagline: wipes in left to right while sharpening. Only clip, blur and
+// opacity change, never the letter spacing, so the line never re-wraps.
 const taglineIn = {
-  hidden: { opacity: 0, letterSpacing: "0.45em", filter: "blur(6px)" },
+  hidden: {
+    opacity: 0,
+    x: -12,
+    clipPath: "inset(0% 100% 0% 0%)",
+    filter: "blur(6px)",
+  },
   visible: {
     opacity: 1,
-    letterSpacing: "0.12em",
+    x: 0,
+    clipPath: "inset(0% 0% 0% 0%)",
     filter: "blur(0px)",
-    transition: { duration: 1.1, ease: EASE },
+    transition: { duration: 0.9, ease: EASE },
   },
 };
 const descIn = {
