@@ -25,6 +25,7 @@ export default function ProjectImageCarousel({
   alt = "Project screenshot",
   className = "",
   compact = false,
+  tilt = true,
 }) {
   const [current, setCurrent] = useState(0);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
@@ -69,7 +70,7 @@ export default function ProjectImageCarousel({
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
-    if (!compact) {
+    if (!compact && tilt) {
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
       rotateX.set(-((y - centerY) / centerY) * 7);
@@ -106,7 +107,7 @@ export default function ProjectImageCarousel({
           rotateY,
           transformStyle: "preserve-3d",
         }}
-        whileHover={compact ? undefined : { scale: 1.015 }}
+        whileHover={compact || !tilt ? undefined : { scale: 1.015 }}
         transition={{
           scale: { duration: 0.3 },
         }}

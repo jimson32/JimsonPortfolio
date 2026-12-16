@@ -1,4 +1,4 @@
-﻿import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { PageIntro } from "../components/Page";
 import {
@@ -171,7 +171,7 @@ export default function About() {
             I enjoy building modern, responsive web applications and exploring
             AI-powered tools that make work simpler. My IT support background
             means I care about things that are reliable, easy to use and easy
-            to maintain â€” not just good-looking.
+            to maintain — not just good-looking.
           </motion.p>
 
           <motion.dl className="about-facts" variants={stagger(0.08)}>
