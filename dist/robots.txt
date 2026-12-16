@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://jimsonlagare.dev/sitemap.xml
