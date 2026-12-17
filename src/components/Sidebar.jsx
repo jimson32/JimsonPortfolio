@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { navItems, person, socials } from "../data";
 import { Icon, NAV_ICONS, SOCIAL_ICONS } from "../icons";
+import { openViber } from "../viber";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -55,6 +56,7 @@ function Socials() {
         <li key={s.id}>
           <motion.a
             href={s.href}
+            onClick={s.id === "viber" ? openViber : undefined}
             aria-label={s.label}
             title={s.label}
             whileHover={{ y: -3 }}

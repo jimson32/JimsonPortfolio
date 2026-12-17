@@ -32,21 +32,28 @@ export const person = {
   school: "Taguig City University",
   degree: "BS Computer Science",
   email: "jimsonlagare0522@gmail.com",
+  // Viber number, local format for display and international for the link.
+  phone: "0977 057 7801",
+  phoneIntl: "+639770577801",
   avatar: "/assets/jimson.png",
 };
+
+/* "Email me" buttons open a Gmail compose window addressed to me, instead
+   of a mailto: link (which opens the visitor's default app, e.g. Outlook). */
+export const emailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(person.email)}`;
 
 export const socials = [
   {
     id: "email",
     label: "Email",
     value: person.email,
-    href: `mailto:${person.email}`,
+    href: emailHref,
   },
   {
     id: "linkedin",
     label: "LinkedIn",
-    value: "linkedin.com/in/Jimson",
-    href: "https://linkedin.com/in/Jimson",
+    value: "linkedin.com/in/lagare-jimson-p-6ab99a421",
+    href: "https://linkedin.com/in/lagare-jimson-p-6ab99a421",
   },
   {
     id: "github",
@@ -55,10 +62,11 @@ export const socials = [
     href: "https://github.com/jimson32",
   },
   {
-    id: "telegram",
-    label: "Telegram",
-    value: "@jimsonlagare",
-    href: "https://t.me/jimsonlagare",
+    id: "viber",
+    label: "Viber",
+    value: person.phone,
+    // Opens a Viber chat with this number (needs the Viber app installed).
+    href: `viber://chat?number=${encodeURIComponent(person.phoneIntl)}`,
   },
 ];
 

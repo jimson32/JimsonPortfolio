@@ -1,5 +1,6 @@
 // Phosphor icons used across the site, imported one by one so only these
 // end up in the bundle. Data files refer to them by name.
+import { siViber } from "simple-icons";
 import {
   ArrowRightIcon,
   PlugsIcon,
@@ -34,7 +35,6 @@ import {
   PlayIcon,
   RobotIcon,
   SpeakerHighIcon,
-  TelegramLogoIcon,
   TerminalWindowIcon,
   UserCircleIcon,
   WalletIcon,
@@ -76,7 +76,6 @@ const ICONS = {
   Play: PlayIcon,
   Robot: RobotIcon,
   SpeakerHigh: SpeakerHighIcon,
-  TelegramLogo: TelegramLogoIcon,
   TerminalWindow: TerminalWindowIcon,
   UserCircle: UserCircleIcon,
   Wallet: WalletIcon,
@@ -85,7 +84,27 @@ const ICONS = {
 };
 
 // Decorative by default (aria-hidden); pass a `title` to make it meaningful.
+/* Brand marks Phosphor doesn't have, drawn from Simple Icons in the
+   current text colour so they match the other icons. */
+const BRANDS = { ViberLogo: siViber };
+
 export function Icon({ name, size = 24, weight = "regular", title, ...rest }) {
+  if (BRANDS[name]) {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        fill="currentColor"
+        aria-hidden={title ? undefined : true}
+        focusable="false"
+        {...(title ? { "aria-label": title, role: "img" } : {})}
+        {...rest}
+      >
+        <path d={BRANDS[name].path} />
+      </svg>
+    );
+  }
   const Cmp = ICONS[name];
   if (!Cmp) return null;
   return (
@@ -112,5 +131,5 @@ export const SOCIAL_ICONS = {
   email: "EnvelopeSimple",
   linkedin: "LinkedinLogo",
   github: "GithubLogo",
-  telegram: "TelegramLogo",
+  viber: "ViberLogo",
 };

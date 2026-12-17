@@ -4048,3 +4048,65 @@ html.snap-slides body {
 .project-slide__rule {
   transform-origin: left center;
 }
+
+/* Toast shown when a Viber link can't open the app. */
+.viber-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  width: min(100% - 2rem, 26rem);
+  padding: 1rem 1.125rem;
+  border: 1px solid rgba(115, 96, 242, 0.5);
+  border-radius: var(--radius-sm);
+  background: rgba(18, 18, 24, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  font-size: 0.9375rem;
+  opacity: 0;
+  transform: translate(-50%, 1rem);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.viber-toast.is-shown {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.viber-toast strong,
+.viber-toast span {
+  grid-column: 1;
+}
+.viber-toast span {
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.viber-toast b {
+  color: var(--text);
+}
+.viber-toast a {
+  grid-column: 1;
+  justify-self: start;
+  margin-top: 0.25rem;
+  color: #a89cff;
+  font-weight: 600;
+}
+.viber-toast button {
+  grid-column: 2;
+  grid-row: 1;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}

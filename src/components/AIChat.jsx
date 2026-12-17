@@ -8,7 +8,7 @@ const ANSWERS = {
   services: `${person.shortName} offers: ${services.map((s) => s.title).join("; ")}.`,
   skills:
     "His skills include React, JavaScript, HTML, CSS, Tailwind CSS, Node.js, Python, MySQL and REST APIs, plus Claude for AI and automation — and hands-on IT support: hardware and software troubleshooting, installation and basic networking.",
-  contact: `You can email ${person.shortName} at ${person.email}, or find him on LinkedIn (linkedin.com/in/Jimson), GitHub (github.com/jimson32) or Telegram (@jimsonlagare).`,
+  contact: `You can email ${person.shortName} at ${person.email}, or find him on LinkedIn (linkedin.com/in/Jimson), GitHub (github.com/jimson32) or Viber (${person.phone}).`,
   fallback: `I can tell you about ${person.shortName}'s services, projects, skills or how to contact him. Try one of the buttons below.`,
 };
 
@@ -17,7 +17,7 @@ function answer(question) {
   if (/project|built|portfolio|work/.test(q)) return ANSWERS.projects;
   if (/service|offer|hire|help|automation/.test(q)) return ANSWERS.services;
   if (/skill|stack|tech|tool|know/.test(q)) return ANSWERS.skills;
-  if (/contact|email|reach|github|linkedin|telegram|call/.test(q)) return ANSWERS.contact;
+  if (/contact|email|reach|github|linkedin|viber|phone|number|call/.test(q)) return ANSWERS.contact;
   return ANSWERS.fallback;
 }
 

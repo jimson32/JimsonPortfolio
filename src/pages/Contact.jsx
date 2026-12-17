@@ -11,8 +11,9 @@ import {
   stagger,
   trackSpotlight,
 } from "../motion";
-import { person, socials } from "../data";
+import { emailHref, person, socials } from "../data";
 import { Icon, SOCIAL_ICONS } from "../icons";
+import { openViber } from "../viber";
 
 const emailCard = {
   hidden: { opacity: 0, x: -50, rotateY: 12, filter: "blur(8px)" },
@@ -102,13 +103,16 @@ export default function Contact() {
           >
             <motion.a
               className="btn btn--primary btn--large"
-              href={`mailto:${person.email}`}
+              href={emailHref}
+              target="_blank"
+              rel="noopener noreferrer"
               variants={fadeUp}
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.96 }}
             >
               <Icon name="PaperPlaneRight" size={22} weight="fill" /> Send an
               email
+              <span className="sr-only"> (opens Gmail in a new tab)</span>
             </motion.a>
             <motion.button
               type="button"
@@ -154,8 +158,10 @@ export default function Contact() {
                 <StaggerItem as="li" key={s.id} variants={linkIn}>
                   <motion.a
                     href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    onClick={s.id === "viber" ? openViber : undefined}
+                    {...(s.href.startsWith("http")
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
                     className="spotlight"
                     onPointerMove={trackSpotlight}
                     whileHover={{ x: 6 }}
@@ -174,7 +180,11 @@ export default function Contact() {
                       size={24}
                       className="contact-links__arrow"
                     />
-                    <span className="sr-only">(opens in a new tab)</span>
+                    <span className="sr-only">
+                      {s.href.startsWith("http")
+                        ? "(opens in a new tab)"
+                        : "(opens the app)"}
+                    </span>
                   </motion.a>
                 </StaggerItem>
               ))}

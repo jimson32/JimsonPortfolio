@@ -24,7 +24,7 @@ export const pages = {
   "/contact": {
     title: "Contact Jimson Lagare — Hire a Web Developer & Automation Specialist",
     description:
-      "Contact Jimson Lagare by email, LinkedIn, GitHub or Telegram about web development and AI automation projects, or IT support.",
+      "Contact Jimson Lagare by email, LinkedIn, GitHub or Viber about web development and AI automation projects, or IT support.",
   },
   "*": {
     title: "Page not found — Jimson Lagare",

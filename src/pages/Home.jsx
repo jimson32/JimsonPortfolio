@@ -12,8 +12,17 @@ import {
   tagPop,
 } from "../motion";
 import { ProjectShot } from "./Projects";
-import { factNotes, facts, person, projects, services, socials } from "../data";
+import {
+  emailHref,
+  factNotes,
+  facts,
+  person,
+  projects,
+  services,
+  socials,
+} from "../data";
 import { Icon, SOCIAL_ICONS } from "../icons";
+import { openViber } from "../viber";
 
 /* Entrance pieces used inside the Home cards. */
 const tileIn = {
@@ -264,9 +273,12 @@ function ContactCard() {
           </p>
           <a
             className="btn btn--primary btn--small"
-            href={`mailto:${person.email}`}
+            href={emailHref}
+            target="_blank"
+            rel="noopener noreferrer"
           >
             <Icon name="PaperPlaneRight" size={20} weight="fill" /> Email me
+            <span className="sr-only"> (opens Gmail in a new tab)</span>
           </a>
         </motion.div>
         <motion.ul
@@ -280,9 +292,13 @@ function ContactCard() {
               <motion.li key={s.id} variants={popIn}>
                 <motion.a
                   href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${s.label}: ${s.value} (opens in a new tab)`}
+                  onClick={s.id === "viber" ? openViber : undefined}
+                  {...(s.href.startsWith("http")
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
+                  aria-label={`${s.label}: ${s.value} (${
+                    s.href.startsWith("http") ? "opens in a new tab" : "opens the app"
+                  })`}
                   whileHover={{ y: -4, rotate: -6, scale: 1.08 }}
                   whileTap={{ scale: 0.9 }}
                   transition={{ type: "spring", stiffness: 400, damping: 15 }}
